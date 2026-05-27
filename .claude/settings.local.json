@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir)",
+      "Bash(pip show *)",
+      "Bash(pip install *)",
+      "Bash(python void_reaper.py)",
+      "Bash(ping -n 4 127.0.0.1)"
+    ]
+  }
+}

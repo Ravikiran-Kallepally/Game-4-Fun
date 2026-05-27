@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>👸 Princess Quest</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0c0a08;color:#fff;
+  font-family:'Georgia',serif;touch-action:none;user-select:none;}
+
+/* ── SCREENS ── */
+.scr{display:none;position:fixed;inset:0;align-items:center;justify-content:center;
+  flex-direction:column;padding:24px;background:#0c0a08;}
+.scr.on{display:flex;}
+
+/* ── WELCOME ── */
+.logo-wrap{text-align:center;margin-bottom:6px;}
+.logo-crown{font-size:clamp(48px,12vw,90px);animation:float 2.2s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+.logo-text{font-size:clamp(28px,8vw,62px);font-weight:700;
+  background:linear-gradient(135deg,#ffd700,#ff9d00,#ffd700);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:2px;text-shadow:none;}
+.logo-sub{font-size:13px;color:#8a7050;margin:6px 0 32px;letter-spacing:1px;font-family:Arial,sans-serif;}
+.story{background:rgba(255,215,0,.07);border:1px solid rgba(255,215,0,.2);border-radius:14px;
+  padding:14px 20px;max-width:340px;font-size:13px;color:#c8a96e;line-height:1.6;
+  margin-bottom:28px;font-family:Arial,sans-serif;text-align:center;}
+
+/* ── BUTTONS ── */
+.btn{display:block;width:100%;max-width:310px;padding:17px;font-size:18px;font-weight:700;
+  border:none;border-radius:50px;cursor:pointer;text-transform:uppercase;letter-spacing:2px;
+  font-family:'Arial Black',Arial,sans-serif;transition:transform .15s,box-shadow .15s;text-align:center;}
+.btn:active{transform:scale(.96)!important;}
+.btn+.btn{margin-top:12px;}
+.btn-gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a0a00;
+  box-shadow:0 6px 24px rgba(255,170,0,.5);}
+.btn-red{background:linear-gradient(135deg,#c0392b,#8e1010);color:#fff;
+  box-shadow:0 6px 24px rgba(180,40,40,.45);}
+.btn-blue{background:linear-gradient(135deg,#2980b9,#1a4c7a);color:#fff;
+  box-shadow:0 6px 24px rgba(60,120,200,.45);}
+.btn-ghost{background:rgba(255,255,255,.07);color:#aaa;border:2px solid rgba(255,255,255,.18);}
+
+/* ── JOIN ── */
+.code-inp{font-size:38px;font-weight:900;font-family:'Arial Black',Arial,sans-serif;
+  text-align:center;letter-spacing:10px;text-transform:uppercase;width:100%;max-width:280px;
+  background:rgba(255,215,0,.08);border:2px solid rgba(255,215,0,.3);border-radius:16px;
+  color:#ffd700;padding:14px;outline:none;margin-bottom:18px;caret-color:#ffd700;}
+.code-inp::placeholder{color:rgba(255,215,0,.25);letter-spacing:4px;font-size:22px;}
+
+/* ── SETUP ── */
+.setup-title{font-size:22px;font-weight:700;color:#ffd700;margin-bottom:4px;}
+.setup-sub{font-size:13px;color:#7a6040;margin-bottom:20px;font-family:Arial,sans-serif;}
+.face-ring{position:relative;width:150px;height:150px;border-radius:50%;overflow:hidden;
+  border:4px solid rgba(255,215,0,.3);margin:0 auto 16px;background:#1a1208;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 30px rgba(255,170,0,.25);}
+.face-ring video,.face-ring img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.face-ph{font-size:60px;z-index:1;}
+.name-inp{font-size:19px;font-family:'Arial Black',Arial,sans-serif;font-weight:700;
+  background:rgba(255,215,0,.07);border:2px solid rgba(255,215,0,.22);border-radius:14px;
+  color:#fff;padding:11px 18px;width:100%;max-width:290px;text-align:center;
+  margin-bottom:16px;outline:none;}
+.name-inp:focus{border-color:rgba(255,215,0,.55);}
+.name-inp::placeholder{color:rgba(255,255,255,.2);}
+.cap-row{display:flex;gap:10px;margin-bottom:20px;}
+.btn-xs{padding:10px 16px;font-size:13px;font-weight:700;border:2px solid rgba(255,215,0,.25);
+  border-radius:28px;cursor:pointer;background:rgba(255,215,0,.07);color:#ffd700;
+  font-family:Arial,sans-serif;letter-spacing:.5px;}
+.btn-xs:active{background:rgba(255,215,0,.2);}
+
+/* ── LOBBY ── */
+.room-badge{font-size:52px;font-weight:900;letter-spacing:12px;color:#ffd700;
+  text-shadow:0 0 30px rgba(255,215,0,.4);margin:6px 0 2px;font-family:'Arial Black',Arial,sans-serif;}
+.lobby-hint{font-size:12px;color:#5a4030;margin-bottom:20px;font-family:Arial,sans-serif;}
+.hero-list{width:100%;max-width:340px;margin-bottom:20px;}
+.hero-row{display:flex;align-items:center;gap:12px;padding:10px 14px;
+  background:rgba(255,255,255,.04);border-radius:12px;margin-bottom:7px;
+  border-left:4px solid transparent;}
+.hero-face{width:40px;height:40px;border-radius:50%;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;}
+.hero-face img{width:100%;height:100%;object-fit:cover;}
+.hero-name{font-size:15px;font-weight:700;font-family:'Arial Black',Arial,sans-serif;}
+.hero-you{font-size:10px;color:#666;margin-left:auto;font-family:Arial,sans-serif;}
+.wait-txt{font-size:13px;color:#5a4030;text-align:center;margin-bottom:14px;font-family:Arial,sans-serif;}
+
+/* ── GAME ── */
+#game-scr{padding:0;background:#000;}
+#gc{display:block;position:absolute;top:0;left:0;}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);
+  background:rgba(20,12,4,.9);border:1px solid rgba(255,215,0,.3);border-radius:30px;
+  padding:10px 22px;font-size:13px;font-weight:700;color:#ffd700;
+  opacity:0;transition:opacity .3s;pointer-events:none;z-index:9999;
+  white-space:nowrap;font-family:Arial,sans-serif;}
+#toast.show{opacity:1;}
+
+/* ── WINNER ── */
+.w-sparkle{font-size:60px;margin-bottom:2px;animation:float 1s ease-in-out infinite;}
+.w-face-ring{width:170px;height:170px;border-radius:50%;overflow:hidden;
+  border:6px solid #ffd700;margin:0 auto 14px;
+  box-shadow:0 0 60px rgba(255,215,0,.65),inset 0 0 30px rgba(255,170,0,.3);}
+.w-face-ring canvas{width:100%;height:100%;}
+.w-emoji{font-size:80px;margin-bottom:10px;}
+.w-label{font-size:13px;color:#7a6040;letter-spacing:3px;margin-bottom:3px;font-family:Arial,sans-serif;}
+.w-name{font-size:44px;font-weight:700;margin-bottom:6px;}
+.w-saved{font-size:16px;color:#c8a96e;letter-spacing:1px;font-family:Arial,sans-serif;}
+
+/* ── COUNTDOWN ── */
+#cnt-ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
+  z-index:999;pointer-events:none;background:rgba(0,0,0,.6);}
+.cnt-wrap{text-align:center;}
+.cnt-n{font-size:clamp(100px,28vw,180px);font-weight:900;color:#ffd700;
+  text-shadow:0 0 80px rgba(255,200,0,.8);
+  animation:cntpop .9s ease-out forwards;font-family:'Arial Black',Arial,sans-serif;}
+.cnt-sub{font-size:16px;color:#c8a96e;letter-spacing:2px;margin-top:-10px;font-family:Arial,sans-serif;}
+@keyframes cntpop{0%{transform:scale(2.4);opacity:0;}40%{transform:scale(.86);opacity:1;}100%{transform:scale(1);opacity:.95;}}
+</style>
+</head>
+<body>
+
+<!-- WELCOME -->
+<div class="scr on" id="s-welcome">
+  <div class="logo-wrap">
+    <div class="logo-crown">👸</div>
+    <div class="logo-text">Princess Quest</div>
+  </div>
+  <div class="logo-sub">4-Player Mobile Adventure</div>
+  <div class="story">
+    The princess is captured in the Crystal Dungeon!<br>
+    4 heroes race to save her — but <strong>only one</strong> will be the champion. <br>
+    Fight guards, battle your friends, hold the princess for 5 seconds to win! ⚔️
+  </div>
+  <button class="btn btn-gold" onclick="doCreate()">👑 Create Room</button>
+  <button class="btn btn-blue" onclick="showJoin()">📲 Join Room</button>
+</div>
+
+<!-- JOIN -->
+<div class="scr" id="s-join">
+  <div class="setup-title" style="margin-bottom:6px;">Enter Room Code</div>
+  <div class="setup-sub">Get the 4-letter code from the host</div>
+  <input class="code-inp" id="codeInp" maxlength="4" placeholder="XXXX"
+    autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="characters">
+  <button class="btn btn-blue" onclick="doJoin()">Join Quest →</button>
+  <button class="btn btn-ghost" style="margin-top:10px;" onclick="show('s-welcome')">← Back</button>
+</div>
+
+<!-- SETUP -->
+<div class="scr" id="s-setup">
+  <div class="setup-title">Create Your Hero!</div>
+  <div class="setup-sub">Room: <span id="setupCode" style="color:#ffd700;font-weight:700;letter-spacing:3px;"></span></div>
+  <div class="face-ring" id="faceRing">
+    <div class="face-ph" id="facePh">🧑</div>
+    <video id="camVid" autoplay muted playsinline style="display:none;"></video>
+    <img id="faceImg" style="display:none;">
+  </div>
+  <div class="cap-row">
+    <button class="btn-xs" onclick="snapFace()">📸 Snap</button>
+    <label class="btn-xs" style="cursor:pointer">📁 Upload<input type="file" id="upFile" accept="image/*" style="display:none;"></label>
+    <button class="btn-xs" onclick="retakeFace()">🔄 Retake</button>
+  </div>
+  <input type="text" class="name-inp" id="nameInp" placeholder="Hero name…" maxlength="12">
+  <button class="btn btn-gold" onclick="doSetup()">Enter the Dungeon! ⚔️</button>
+</div>
+
+<!-- LOBBY -->
+<div class="scr" id="s-lobby">
+  <div class="setup-title" style="font-size:15px;color:#7a6040;">DUNGEON CODE</div>
+  <div class="room-badge" id="lobbyCode"></div>
+  <div class="lobby-hint">Share this code — friends join from their phones</div>
+  <div class="hero-list" id="heroList"></div>
+  <div class="wait-txt" id="waitTxt">Waiting for heroes…</div>
+  <button class="btn btn-gold" id="startBtn" onclick="doStart()" style="display:none;">⚔️ RAID THE DUNGEON!</button>
+  <button class="btn btn-ghost" id="waitBtn">Waiting for host to start…</button>
+</div>
+
+<!-- GAME — canvas fills absolutely -->
+<div class="scr" id="game-scr" style="position:fixed;">
+  <canvas id="gc"></canvas>
+</div>
+
+<!-- WINNER -->
+<div class="scr" id="s-winner">
+  <div class="w-sparkle">✨</div>
+  <div class="w-face-ring" id="wFaceWrap" style="display:none;"><canvas id="wFaceCanvas" width="170" height="170"></canvas></div>
+  <div class="w-emoji" id="wEmoji"></div>
+  <div class="w-label">THE HERO WHO SAVED THE PRINCESS</div>
+  <div class="w-name" id="wName"></div>
+  <div class="w-saved" id="wSaved"></div>
+  <button class="btn btn-gold" style="margin-top:26px;max-width:270px;" onclick="goHome()">🔄 Play Again</button>
+</div>
+
+<!-- COUNTDOWN -->
+<div id="cnt-ov">
+  <div class="cnt-wrap">
+    <div class="cnt-n" id="cntN"></div>
+    <div class="cnt-sub">SAVE THE PRINCESS!</div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════
+//  PRINCESS QUEST  —  Mobile Multiplayer Client
+// ═══════════════════════════════════════════════════════
+
+// ── CONSTANTS (match server) ────────────
+const GW = 800, GH = 800, CX = 400, CY = 400;
+const WALL = 55, PR = 34, GR = 26, DRAG_R = 50;
+const RESCUE_WIN = 100;
+
+// ── STATE ────────────────────────────────
+const socket = io({ transports: ['websocket'] });
+let myId = null, roomCode = null, isHost = false;
+let capturedFace = null, webcamStream = null;
+
+// Player map: id → full player object + face image
+const PM = new Map();
+// Guard array (indexed by id, filled on game-start)
+const guards = [];
+
+let canvas, ctx, W, H, scl, offX, offY;
+let stars = [], torches = [], particles = [];
+let rafId = null, gameRunning = false;
+let princessSparkles = [];
+let lastInputX = 0, lastInputY = 0;
+
+// Joystick
+const joy = { on: false, startX: 0, startY: 0, nx: 0, ny: 0, dist: 0 };
+const KB  = {};
+
+// ── COORD HELPERS ────────────────────────
+function recalcScale() {
+  if (!canvas) return;
+  W = canvas.width; H = canvas.height;
+  scl  = Math.min(W, H) / GW;
+  offX = (W - GW * scl) / 2;
+  offY = (H - GH * scl) / 2;
+}
+function wx(x)  { return offX + x * scl; }
+function wy(y)  { return offY + y * scl; }
+function ws(v)  { return v * scl; }
+
+// ── UTILS ────────────────────────────────
+function show(id) {
+  document.querySelectorAll('.scr').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+}
+function toast(msg, dur = 2400) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// ── STARS / PARTICLES ────────────────────
+function genStars() {
+  stars = Array.from({ length: 0 }, () => ({})); // no stars (dungeon!)
+  // Torch positions (world coords, corner area)
+  torches = [
+    { x: WALL*0.5, y: WALL*0.5 },
+    { x: GW - WALL*0.5, y: WALL*0.5 },
+    { x: WALL*0.5, y: GH - WALL*0.5 },
+    { x: GW - WALL*0.5, y: GH - WALL*0.5 },
+  ];
+}
+
+class Particle {
+  constructor(x, y, col, vx, vy, life, size) {
+    this.x=x; this.y=y; this.col=col;
+    this.vx=vx; this.vy=vy;
+    this.life=life||1; this.maxLife=life||1;
+    this.size=size||4;
+  }
+  update() {
+    this.x += this.vx; this.y += this.vy;
+    this.vx *= 0.92; this.vy *= 0.92; this.vy += 0.04;
+    this.life -= 0.025;
+    this.size  *= 0.975;
+  }
+  draw() {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, this.life / this.maxLife);
+    ctx.fillStyle = this.col;
+    ctx.shadowColor = this.col; ctx.shadowBlur = ws(4);
+    ctx.beginPath();
+    ctx.arc(wx(this.x), wy(this.y), ws(this.size), 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function burst(x, y, col, n, maxSpd) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = Math.random() * (maxSpd||6) + 1;
+    particles.push(new Particle(x, y, col,
+      Math.cos(a)*s, Math.sin(a)*s - 2,
+      0.8 + Math.random() * 0.4, 3 + Math.random() * 4));
+  }
+}
+
+// ── WELCOME ──────────────────────────────
+function showJoin() { show('s-join'); document.getElementById('codeInp').focus(); }
+function doCreate() { socket.emit('create-room'); }
+function doJoin() {
+  const code = document.getElementById('codeInp').value.toUpperCase().trim();
+  if (code.length < 4) { toast('Enter 4-letter code!'); return; }
+  socket.emit('join-room', { code });
+}
+
+// ── SETUP / FACE ─────────────────────────
+async function startCam() {
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+    webcamStream = s;
+    const v = document.getElementById('camVid');
+    v.srcObject = s; v.style.display = 'block';
+    document.getElementById('facePh').style.display = 'none';
+  } catch {
+    document.getElementById('camVid').style.display = 'none';
+    document.getElementById('facePh').style.display = 'block';
+  }
+}
+function stopCam() {
+  if (webcamStream) { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
+  const v = document.getElementById('camVid');
+  v.style.display = 'none'; v.srcObject = null;
+}
+function snapFace() {
+  const v = document.getElementById('camVid');
+  if (!v.videoWidth) { toast('Camera not ready'); return; }
+  const c = document.createElement('canvas'); c.width = 200; c.height = 200;
+  const cx2 = c.getContext('2d');
+  cx2.translate(200, 0); cx2.scale(-1, 1);
+  const sz = Math.min(v.videoWidth, v.videoHeight);
+  cx2.drawImage(v, (v.videoWidth-sz)/2, (v.videoHeight-sz)/2, sz, sz, 0, 0, 200, 200);
+  setFace(c.toDataURL('image/jpeg', .80));
+}
+function retakeFace() {
+  capturedFace = null;
+  document.getElementById('faceImg').style.display = 'none';
+  if (webcamStream) { document.getElementById('camVid').style.display = 'block'; document.getElementById('facePh').style.display = 'none'; }
+  else document.getElementById('facePh').style.display = 'block';
+}
+function setFace(url) {
+  capturedFace = url;
+  const img = document.getElementById('faceImg');
+  img.src = url; img.style.display = 'block';
+  document.getElementById('camVid').style.display = 'none';
+  document.getElementById('facePh').style.display = 'none';
+}
+document.getElementById('upFile').addEventListener('change', function(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const tmp = new Image();
+    tmp.onload = () => {
+      const c = document.createElement('canvas'); c.width = 200; c.height = 200;
+      c.getContext('2d').drawImage(tmp, 0, 0, 200, 200);
+      setFace(c.toDataURL('image/jpeg', .80));
+    };
+    tmp.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  this.value = '';
+});
+
+function doSetup() {
+  stopCam();
+  const name = document.getElementById('nameInp').value.trim() || 'Hero';
+  socket.emit('player-setup', { code: roomCode, name, faceDataUrl: capturedFace });
+  show('s-lobby');
+  document.getElementById('lobbyCode').textContent = roomCode;
+  updateLobbyUI();
+}
+
+// ── LOBBY ─────────────────────────────────
+function updateLobbyUI() {
+  const list = document.getElementById('heroList');
+  list.innerHTML = '';
+  PM.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'hero-row';
+    row.style.borderLeftColor = p.color;
+    const fd = document.createElement('div');
+    fd.className = 'hero-face';
+    fd.style.background = p.color + '30';
+    if (p.faceDataUrl) {
+      const img = document.createElement('img'); img.src = p.faceDataUrl;
+      fd.appendChild(img);
+    } else { fd.textContent = p.emoji; }
+    row.appendChild(fd);
+    const nd = document.createElement('div');
+    nd.className = 'hero-name'; nd.textContent = p.name;
+    row.appendChild(nd);
+    if (p.id === myId) {
+      const you = document.createElement('div');
+      you.className = 'hero-you'; you.textContent = '⚔️ YOU';
+      row.appendChild(you);
+    }
+    list.appendChild(row);
+  });
+  const cnt = PM.size;
+  document.getElementById('waitTxt').textContent =
+    cnt < 4 ? `${cnt}/4 heroes assembled — waiting…` : '4/4 heroes ready! The dungeon awaits!';
+  if (isHost) {
+    document.getElementById('startBtn').style.display = cnt >= 2 ? 'block' : 'none';
+    document.getElementById('waitBtn').style.display  = 'none';
+  } else {
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('waitBtn').style.display  = cnt >= 2 ? 'none' : 'block';
+  }
+}
+function doStart() { socket.emit('start-game', { code: roomCode }); }
+
+// ── SOCKET EVENTS ─────────────────────────
+socket.on('connect', () => { myId = socket.id; });
+
+socket.on('room-created', ({ code }) => {
+  roomCode = code; isHost = true;
+  document.getElementById('setupCode').textContent = code;
+  capturedFace = null;
+  document.getElementById('faceImg').style.display = 'none';
+  document.getElementById('facePh').style.display  = 'block';
+  document.getElementById('nameInp').value = '';
+  show('s-setup'); startCam();
+});
+
+socket.on('room-joined', ({ code, existing }) => {
+  roomCode = code; isHost = false;
+  document.getElementById('setupCode').textContent = code;
+  existing.forEach(p => addToMap(p));
+  capturedFace = null;
+  document.getElementById('faceImg').style.display = 'none';
+  document.getElementById('facePh').style.display  = 'block';
+  document.getElementById('nameInp').value = '';
+  show('s-setup'); startCam();
+});
+
+socket.on('join-err', msg => toast('❌ ' + msg, 3000));
+
+socket.on('player-joined', data => {
+  addToMap(data);
+  if (document.getElementById('s-lobby').classList.contains('on')) updateLobbyUI();
+  toast(`⚔️ ${data.name} joined! (${data.count}/4)`);
+});
+socket.on('player-left', ({ id, name }) => {
+  PM.delete(id); toast(`💀 ${name} left`); updateLobbyUI();
+});
+socket.on('new-host', ({ id }) => {
+  if (id === myId) { isHost = true; updateLobbyUI(); toast('👑 You are the new host!'); }
+});
+
+socket.on('countdown', () => {
+  initCanvas();
+  show('game-scr');
+  runCountdown(3);
+});
+
+socket.on('game-start', ({ players, guards: gdata }) => {
+  players.forEach(p => {
+    const ex = PM.get(p.id) || {};
+    PM.set(p.id, { ...ex, ...p, face: ex.face||null, faceOk: ex.faceOk||false });
+    if (p.faceDataUrl && !PM.get(p.id).faceOk) loadFace(p.id, p.faceDataUrl);
+  });
+  guards.length = 0;
+  gdata.forEach(g => guards.push({ ...g, stunFx: 0 }));
+  genStars();
+  particles.length = 0;
+  gameRunning = true;
+  startRender();
+});
+
+socket.on('tick', ({ players: ps, guards: gs }) => {
+  ps.forEach(s => {
+    const p = PM.get(s.id);
+    if (!p) return;
+    const prev = { hitFlash: p.hitFlash, wobble: p.wobble };
+    Object.assign(p, s);
+    // Spawn combat particles on hit
+    if (s.hitFlash > (prev.hitFlash || 0) + 0.3) {
+      burst(p.x, p.y, p.color, 10, 5);
+    }
+  });
+  gs.forEach(gs_g => {
+    const g = guards[gs_g.id];
+    if (!g) return;
+    const wasAlive = g.alive;
+    Object.assign(g, gs_g);
+    // Guard defeated burst
+    if (wasAlive && !gs_g.alive) {
+      burst(g.x, g.y, '#ff4444', 18, 8);
+      burst(g.x, g.y, '#ffaa00', 12, 6);
+    }
+  });
+});
+
+socket.on('guard-spawn', ({ id, x, y }) => {
+  if (guards[id]) { guards[id].alive = true; guards[id].x = x; guards[id].y = y; guards[id].health = 3; }
+  toast('👺 Guard respawned!', 1500);
+});
+
+socket.on('game-over', data => {
+  gameRunning = false;
+  cancelAnimationFrame(rafId);
+  stopJoystick();
+  setTimeout(() => showWinner(data), 600);
+});
+
+function addToMap(data) {
+  const ex = PM.get(data.id) || { bob: Math.random()*Math.PI*2 };
+  PM.set(data.id, { ...ex, ...data, face: ex.face||null, faceOk: ex.faceOk||false });
+  if (data.faceDataUrl && !(ex.faceOk)) loadFace(data.id, data.faceDataUrl);
+}
+function loadFace(id, url) {
+  const img = new Image();
+  img.onload = () => { const p = PM.get(id); if (p) { p.face = img; p.faceOk = true; } };
+  img.src = url;
+}
+
+// ── CANVAS INIT ──────────────────────────
+function initCanvas() {
+  canvas = document.getElementById('gc');
+  ctx    = canvas.getContext('2d');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.width  = window.innerWidth  + 'px';
+  canvas.style.height = window.innerHeight + 'px';
+  recalcScale();
+  setupTouch();
+}
+
+// ── DRAWING: DUNGEON ─────────────────────
+function drawDungeon() {
+  const t = Date.now() * 0.001;
+
+  // ── outer void ──
+  ctx.fillStyle = '#060402';
+  ctx.fillRect(0, 0, W, H);
+
+  // ── stone wall ──
+  const wx0 = wx(0), wy0 = wy(0), wEnd = wx(GW), hEnd = wy(GH);
+  ctx.fillStyle = '#1c1410';
+  ctx.fillRect(wx0, wy0, wEnd-wx0, hEnd-wy0);
+
+  // Wall stone block pattern
+  ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+  ctx.lineWidth = 1;
+  const bsz = ws(22);
+  for (let row = 0; row * bsz < GH * scl; row++) {
+    const yy = wy0 + row * bsz;
+    const offset = (row % 2) * bsz * 0.5;
+    for (let col = -1; col * bsz < GW * scl + bsz; col++) {
+      const xx = wx0 + col * bsz + offset;
+      ctx.strokeRect(xx + 1, yy + 1, bsz - 2, bsz - 2);
+    }
+  }
+
+  // ── floor ──
+  const fx0 = wx(WALL), fy0 = wy(WALL);
+  const fW   = ws(GW - WALL*2), fH = ws(GH - WALL*2);
+  ctx.fillStyle = '#12100c';
+  ctx.fillRect(fx0, fy0, fW, fH);
+
+  // Floor stone tiles
+  const tsz = ws(40);
+  for (let row = 0; row * tsz < fH; row++) {
+    for (let col = 0; col * tsz < fW; col++) {
+      const xx = fx0 + col * tsz, yy = fy0 + row * tsz;
+      const shade = ((row + col) % 2 === 0) ? 'rgba(255,255,255,0.018)' : 'rgba(0,0,0,0.18)';
+      ctx.fillStyle = shade;
+      ctx.fillRect(xx, yy, tsz, tsz);
+    }
+  }
+  // floor grid lines
+  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+  ctx.lineWidth = ws(0.8);
+  for (let x = WALL; x <= GW-WALL; x += 40) {
+    ctx.beginPath(); ctx.moveTo(wx(x), wy(WALL)); ctx.lineTo(wx(x), wy(GH-WALL)); ctx.stroke();
+  }
+  for (let y = WALL; y <= GH-WALL; y += 40) {
+    ctx.beginPath(); ctx.moveTo(wx(WALL), wy(y)); ctx.lineTo(wx(GW-WALL), wy(y)); ctx.stroke();
+  }
+
+  // ── vignette over floor ──
+  const vig = ctx.createRadialGradient(W/2, H/2, ws(100), W/2, H/2, ws(500));
+  vig.addColorStop(0, 'rgba(0,0,0,0)');
+  vig.addColorStop(1, 'rgba(0,0,0,0.6)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── torches ──
+  torches.forEach((tc, i) => {
+    const flicker = Math.sin(t * 4.5 + i * 1.7) * 0.25 + 0.75;
+    const flicker2 = Math.sin(t * 7.1 + i * 2.3) * 0.12 + 0.88;
+    const glow = ctx.createRadialGradient(wx(tc.x), wy(tc.y), ws(4), wx(tc.x), wy(tc.y), ws(90));
+    glow.addColorStop(0, `rgba(255,180,40,${0.45 * flicker})`);
+    glow.addColorStop(0.4, `rgba(255,100,0,${0.18 * flicker})`);
+    glow.addColorStop(1, 'rgba(255,60,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, W, H);
+
+    // torch flame
+    ctx.save();
+    ctx.translate(wx(tc.x), wy(tc.y));
+    ctx.globalAlpha = flicker2;
+    ctx.font = `${ws(20)}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🔥', 0, 0);
+    ctx.restore();
+  });
+}
+
+// ── DRAWING: PRINCESS ────────────────────
+function drawPrincess() {
+  const t  = Date.now() * 0.001;
+  const px = wx(CX), py = wy(CY);
+  const pr = ws(DRAG_R);
+
+  // ── outer magic glow (always) ──
+  const outerGlow = ctx.createRadialGradient(px, py, ws(10), px, py, pr * 2.2);
+  outerGlow.addColorStop(0, 'rgba(255,215,0,0.18)');
+  outerGlow.addColorStop(0.5, 'rgba(200,100,255,0.10)');
+  outerGlow.addColorStop(1, 'rgba(255,215,0,0)');
+  ctx.fillStyle = outerGlow;
+  ctx.fillRect(0, 0, W, H);
+
+  // ── rotating star ring ──
+  const starCount = 8;
+  for (let i = 0; i < starCount; i++) {
+    const a   = (i / starCount) * Math.PI * 2 + t * 0.6;
+    const sz  = (i % 2 === 0) ? pr * 1.35 : pr * 1.55;
+    const sx2 = px + Math.cos(a) * sz;
+    const sy2 = py + Math.sin(a) * sz;
+    const sparkAlpha = 0.5 + 0.4 * Math.sin(t * 3 + i);
+    ctx.save();
+    ctx.globalAlpha = sparkAlpha;
+    ctx.fillStyle = i % 2 === 0 ? '#ffd700' : '#ff88ff';
+    ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = ws(8);
+    ctx.beginPath(); ctx.arc(sx2, sy2, ws(3), 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  // ── cage bars ──
+  ctx.save();
+  ctx.strokeStyle = 'rgba(180,140,60,0.85)';
+  ctx.lineWidth   = ws(4);
+  ctx.shadowColor = '#ffd700'; ctx.shadowBlur = ws(8);
+  const barCount = 7;
+  for (let i = 0; i < barCount; i++) {
+    const a  = (i / barCount) * Math.PI * 2;
+    const bx = px + Math.cos(a) * pr * 1.05;
+    const by = py + Math.sin(a) * pr * 1.05;
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+  }
+  // cage ring
+  ctx.beginPath(); ctx.arc(px, py, pr * 1.05, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // ── cage glow ──
+  const cageGlow = ctx.createRadialGradient(px, py, 0, px, py, pr);
+  cageGlow.addColorStop(0, 'rgba(255,215,0,0.18)');
+  cageGlow.addColorStop(0.7, 'rgba(200,100,255,0.12)');
+  cageGlow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = cageGlow;
+  ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+
+  // ── princess emoji ──
+  const prinBob = Math.sin(t * 1.8) * ws(3);
+  ctx.save();
+  ctx.font = `${ws(36)}px serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = '#ffd700'; ctx.shadowBlur = ws(15);
+  ctx.fillText('👸', px, py + prinBob);
+  ctx.restore();
+
+  // ── rescue progress rings (per player) ──
+  const players = [...PM.values()].filter(p => p.alive && p.rescueProgress > 1);
+  // sort by progress so highest is drawn last (on top)
+  players.sort((a, b) => a.rescueProgress - b.rescueProgress);
+  players.forEach(p => {
+    const progress = p.rescueProgress / RESCUE_WIN;
+    const ringR = pr * 1.22;
+    ctx.save();
+    ctx.globalAlpha = 0.3 + progress * 0.55;
+    ctx.strokeStyle = p.color;
+    ctx.lineWidth   = ws(8);
+    ctx.lineCap     = 'round';
+    ctx.shadowColor = p.color; ctx.shadowBlur = ws(12);
+    ctx.beginPath();
+    ctx.arc(px, py, ringR, -Math.PI/2, -Math.PI/2 + progress * Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // Progress % text if leading
+    if (progress > 0.2) {
+      ctx.save();
+      ctx.font = `bold ${ws(10)}px Arial`;
+      ctx.textAlign = 'center'; ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = ws(4);
+      ctx.fillText(Math.round(p.rescueProgress) + '%', px, py - ringR - ws(10));
+      ctx.restore();
+    }
+  });
+
+  // ── rescue text (who is rescuing right now) ──
+  const rescuing = [...PM.values()].filter(p => p.alive)
+    .sort((a, b) => b.rescueProgress - a.rescueProgress)[0];
+  if (rescuing && rescuing.rescueProgress > 5) {
+    const pulse = 0.7 + 0.3 * Math.sin(t * 4);
+    ctx.save();
+    ctx.font = `bold ${ws(11)}px Arial`;
+    ctx.textAlign = 'center'; ctx.fillStyle = rescuing.color;
+    ctx.globalAlpha = pulse;
+    ctx.shadowColor = rescuing.color; ctx.shadowBlur = ws(6);
+    ctx.fillText(`${rescuing.name} is rescuing!`, px, py + pr * 1.3 + ws(18));
+    ctx.restore();
+  }
+}
+
+// ── DRAWING: GUARDS ──────────────────────
+function drawGuard(g) {
+  if (!g.alive) return;
+  const t  = Date.now() * 0.001;
+  const gx = wx(g.x), gy = wy(g.y), gr = ws(GR);
+  const stunned = g.stunTimer > 0;
+  const chasing = g.state === 'chase';
+
+  ctx.save();
+  ctx.translate(gx, gy);
+  if (stunned) ctx.rotate(Math.sin(t * 20) * 0.3);
+
+  // Shadow
+  ctx.save();
+  ctx.globalAlpha = 0.3; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(ws(2), gr + ws(3), gr * 0.75, ws(5), 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Body glow (chase = intense red, patrol = dark)
+  if (chasing) {
+    ctx.save(); ctx.globalAlpha = 0.5;
+    ctx.shadowColor = '#ff0000'; ctx.shadowBlur = ws(20);
+    ctx.beginPath(); ctx.arc(0, 0, gr + ws(6), 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,0,0,0.25)'; ctx.fill();
+    ctx.restore();
+  }
+
+  // Body
+  const bodyGrad = ctx.createRadialGradient(-gr*0.3, -gr*0.3, 2, 0, 0, gr);
+  bodyGrad.addColorStop(0, stunned ? '#666' : (chasing ? '#cc1010' : '#8b0000'));
+  bodyGrad.addColorStop(1, stunned ? '#333' : (chasing ? '#550000' : '#3a0000'));
+  ctx.beginPath(); ctx.arc(0, 0, gr, 0, Math.PI*2);
+  ctx.fillStyle = bodyGrad; ctx.fill();
+  ctx.strokeStyle = stunned ? '#999' : (chasing ? '#ff4444' : '#cc2200');
+  ctx.lineWidth = ws(2.5); ctx.stroke();
+
+  // Emoji face
+  ctx.font = `${gr * 1.4}px serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(stunned ? '😵' : (chasing ? '😡' : '👺'), 0, ws(2));
+
+  // Stars when stunned
+  if (stunned) {
+    for (let s2 = 0; s2 < 3; s2++) {
+      const a = t * 5 + s2 * Math.PI * 2 / 3;
+      ctx.font = `${ws(10)}px serif`;
+      ctx.fillText('⭐', Math.cos(a) * gr * 1.3, Math.sin(a) * gr * 1.3 - gr * 0.5);
+    }
+  }
+
+  ctx.restore();
+
+  // Health pips
+  for (let h = 0; h < 3; h++) {
+    const hx = gx - ws(8) + h * ws(8);
+    const hy = gy - gr - ws(10);
+    ctx.beginPath(); ctx.arc(hx, hy, ws(3.5), 0, Math.PI*2);
+    ctx.fillStyle = h < g.health ? '#ff4444' : 'rgba(255,255,255,0.15)';
+    ctx.fill();
+  }
+}
+
+// ── DRAWING: PLAYERS ─────────────────────
+function drawPlayer(p) {
+  if (!p.alive) return;
+  const t   = Date.now() * 0.001;
+  const bob = Math.sin(t * 2.1 + (p.bob||0)) * ws(2);
+  const wx2 = (p.wobble > 0.08) ? Math.sin(Date.now() * 0.032) * p.wobble * ws(4) : 0;
+  const px  = wx(p.x) + wx2, py = wy(p.y) + bob;
+  const pr  = ws(PR);
+
+  ctx.save();
+  ctx.translate(px, py);
+
+  // Shadow
+  ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#000';
+  ctx.beginPath(); ctx.ellipse(ws(2), pr + ws(4), pr * 0.75, ws(6), 0, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  // Hit glow
+  if (p.hitFlash > 0.05) {
+    ctx.save(); ctx.globalAlpha = p.hitFlash * 0.6;
+    ctx.shadowColor = p.color; ctx.shadowBlur = ws(25);
+    ctx.beginPath(); ctx.arc(0, 0, pr + ws(8), 0, Math.PI*2);
+    ctx.fillStyle = p.color; ctx.fill();
+    ctx.restore();
+  }
+
+  // Rescue glow (when near princess)
+  if (p.rescueProgress > 10) {
+    const rescAlpha = (p.rescueProgress / RESCUE_WIN) * 0.55;
+    ctx.save(); ctx.globalAlpha = rescAlpha;
+    ctx.shadowColor = '#ffd700'; ctx.shadowBlur = ws(30);
+    ctx.beginPath(); ctx.arc(0, 0, pr + ws(10), 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(255,215,0,0.3)'; ctx.fill();
+    ctx.restore();
+  }
+
+  // Face clip
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI*2); ctx.clip();
+  if (p.faceOk && p.face) {
+    ctx.drawImage(p.face, -pr, -pr, pr*2, pr*2);
+  } else {
+    const g2 = ctx.createRadialGradient(-pr*0.2, -pr*0.2, 3, 0, 0, pr);
+    g2.addColorStop(0, p.color + 'ee'); g2.addColorStop(1, p.color + '55');
+    ctx.fillStyle = g2;
+    ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI*2); ctx.fill();
+    ctx.font = `${pr * 1.3}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(p.emoji || '😤', 0, ws(2));
+  }
+  ctx.restore();
+
+  // Ring border
+  ctx.beginPath(); ctx.arc(0, 0, pr, 0, Math.PI*2);
+  ctx.strokeStyle = p.hitFlash > 0.05 ? '#fff' : p.color;
+  ctx.lineWidth   = ws(p.hitFlash > 0.05 ? 5 : 3);
+  ctx.shadowColor = p.color; ctx.shadowBlur = ws(6);
+  ctx.stroke();
+
+  // Crown if leading rescue
+  const leader = [...PM.values()].filter(p2 => p2.alive)
+    .sort((a, b) => b.rescueProgress - a.rescueProgress)[0];
+  if (leader && leader.id === p.id && p.rescueProgress > 5) {
+    ctx.font = `${ws(16)}px serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText('👑', 0, -pr - ws(12));
+  }
+
+  // "YOU" dot
+  if (p.id === myId) {
+    ctx.beginPath(); ctx.arc(0, -pr - ws(7), ws(4), 0, Math.PI*2);
+    ctx.fillStyle = '#fff'; ctx.shadowColor = '#fff'; ctx.shadowBlur = ws(6);
+    ctx.fill();
+  }
+
+  ctx.restore();
+
+  // Name + rescue bar (outside transform)
+  ctx.save();
+  ctx.font = `bold ${ws(12)}px Arial`; ctx.textAlign = 'center';
+  ctx.textBaseline = 'bottom'; ctx.fillStyle = '#fff';
+  ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = ws(5);
+  ctx.fillText(p.name, px, py - pr - ws(6));
+
+  // Mini rescue bar under name
+  if (p.rescueProgress > 0) {
+    const bw = ws(50), bh = ws(5);
+    const bx = px - bw/2, by = py - pr - ws(22);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = p.color;
+    ctx.shadowColor = p.color; ctx.shadowBlur = ws(4);
+    ctx.fillRect(bx, by, bw * (p.rescueProgress / RESCUE_WIN), bh);
+  }
+  ctx.restore();
+}
+
+// ── DRAWING: HUD ─────────────────────────
+function drawHUD() {
+  const players = [...PM.values()];
+  const cardW   = (W - 16) / 4 - 4;
+  const cardH   = ws(44);
+
+  players.forEach((p, i) => {
+    const bx = 8 + i * ((W-16)/4), by = 8;
+    ctx.save();
+    ctx.globalAlpha = p.alive ? 1 : 0.3;
+    // card bg
+    ctx.fillStyle = 'rgba(10,6,2,0.75)';
+    rrect(ctx, bx, by, cardW, cardH, ws(8)); ctx.fill();
+    // color strip
+    ctx.fillStyle = p.color;
+    ctx.fillRect(bx, by, ws(4), cardH);
+    ctx.beginPath(); ctx.arc(bx, by + cardH/2, ws(4), 0, Math.PI*2); ctx.fill();
+
+    ctx.font = `bold ${ws(10)}px Arial`;
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left';
+    ctx.shadowColor = 'rgba(0,0,0,0.9)'; ctx.shadowBlur = 3;
+    ctx.fillText(p.name.substring(0,10), bx + ws(9), by + ws(15));
+
+    // rescue bar in card
+    const rBw = cardW - ws(13), rBh = ws(5);
+    const rBx = bx + ws(9), rBy = by + ws(24);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)';
+    ctx.fillRect(rBx, rBy, rBw, rBh);
+    if (p.rescueProgress > 0) {
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color; ctx.shadowBlur = ws(4);
+      ctx.fillRect(rBx, rBy, rBw * (p.rescueProgress / RESCUE_WIN), rBh);
+    }
+    ctx.shadowBlur = 0;
+
+    // guard count nearby
+    const guardCount = guards.filter(g => g.alive).length;
+    ctx.font = `${ws(9)}px Arial`;
+    ctx.fillStyle = '#7a5030';
+    ctx.fillText(`⚔️ ${guardCount} guards`, bx + ws(9), by + ws(37));
+
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  });
+
+  // Bottom hint for my player
+  const me = PM.get(myId);
+  if (me && me.alive && me.rescueProgress > 0) {
+    ctx.save();
+    ctx.font = `bold ${ws(12)}px Arial`;
+    ctx.textAlign = 'center'; ctx.fillStyle = me.color;
+    ctx.shadowColor = me.color; ctx.shadowBlur = ws(6);
+    const pct = Math.round(me.rescueProgress);
+    ctx.fillText(`Rescuing: ${pct}%`, W/2, H - ws(14));
+    ctx.restore();
+  }
+}
+
+function rrect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.arcTo(x+w,y,x+w,y+r,r); ctx.lineTo(x+w,y+h-r);
+  ctx.arcTo(x+w,y+h,x+w-r,y+h,r); ctx.lineTo(x+r,y+h);
+  ctx.arcTo(x,y+h,x,y+h-r,r); ctx.lineTo(x,y+r);
+  ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+}
+
+// ── MAIN RENDER LOOP ─────────────────────
+function startRender() {
+  function loop() {
+    // Update particles
+    particles = particles.filter(p => p.life > 0);
+    particles.forEach(p => p.update());
+
+    // Draw
+    drawDungeon();
+    particles.forEach(p => p.draw());
+    drawPrincess();
+    guards.forEach(drawGuard);
+    [...PM.values()].forEach(drawPlayer);
+    drawJoystick();
+    drawHUD();
+
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+// ── JOYSTICK ─────────────────────────────
+function setupTouch() {
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    joy.on = true; joy.startX = t.clientX; joy.startY = t.clientY;
+    joy.nx = 0; joy.ny = 0; joy.dist = 0;
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    const dx = t.clientX - joy.startX, dy = t.clientY - joy.startY;
+    const len = Math.hypot(dx, dy);
+    const maxR = 70;
+    joy.nx = len > 0 ? dx/len : 0;
+    joy.ny = len > 0 ? dy/len : 0;
+    joy.dist = Math.min(len, maxR) / maxR;
+    const ix = joy.nx * joy.dist, iy = joy.ny * joy.dist;
+    if (Math.abs(ix-lastInputX) > 0.02 || Math.abs(iy-lastInputY) > 0.02) {
+      socket.emit('input', { code: roomCode, x: ix, y: iy });
+      lastInputX = ix; lastInputY = iy;
+    }
+  }, { passive: false });
+
+  const end = e => { e.preventDefault(); stopJoystick(); };
+  canvas.addEventListener('touchend',   end, { passive: false });
+  canvas.addEventListener('touchcancel', end, { passive: false });
+}
+
+function stopJoystick() {
+  joy.on = false; joy.nx = 0; joy.ny = 0; joy.dist = 0;
+  socket.emit('input', { code: roomCode, x: 0, y: 0 });
+  lastInputX = 0; lastInputY = 0;
+}
+
+function drawJoystick() {
+  if (!joy.on) return;
+  const jx = joy.startX, jy = joy.startY;
+  const maxR = ws(58), knR = ws(22);
+  ctx.save();
+  // outer ring
+  ctx.globalAlpha = 0.3;
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = ws(2);
+  ctx.shadowColor = '#ffd700'; ctx.shadowBlur = ws(6);
+  ctx.beginPath(); ctx.arc(jx, jy, maxR, 0, Math.PI*2); ctx.stroke();
+  // inner knob
+  ctx.globalAlpha = 0.6;
+  ctx.fillStyle = 'rgba(255,215,0,0.4)';
+  ctx.beginPath();
+  ctx.arc(jx + joy.nx * maxR * 0.8, jy + joy.ny * maxR * 0.8, knR, 0, Math.PI*2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd700'; ctx.lineWidth = ws(2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ── COUNTDOWN ────────────────────────────
+function runCountdown(n) {
+  const ov = document.getElementById('cnt-ov');
+  const el = document.getElementById('cntN');
+  ov.style.display = 'flex';
+  function tick() {
+    el.textContent = n > 0 ? n : '⚔️ GO!';
+    el.style.animation = 'none'; void el.offsetWidth;
+    el.style.animation = 'cntpop .9s ease-out forwards';
+    if (n === 0) { setTimeout(() => { ov.style.display = 'none'; }, 1000); return; }
+    n--; setTimeout(tick, 1000);
+  }
+  tick();
+}
+
+// ── WINNER ───────────────────────────────
+function showWinner(data) {
+  show('s-winner');
+  document.getElementById('wName').textContent  = data.winnerName  || 'DRAW!';
+  document.getElementById('wName').style.color  = data.winnerColor || '#ffd700';
+  document.getElementById('wSaved').textContent = data.winnerName
+    ? `${data.winnerName} saved Princess Pixel! 👸`
+    : '';
+  const fw = document.getElementById('wFaceWrap');
+  const we = document.getElementById('wEmoji');
+  if (data.winnerFace) {
+    fw.style.display    = 'block';
+    fw.style.borderColor = data.winnerColor;
+    fw.style.boxShadow  = `0 0 60px ${data.winnerColor}aa`;
+    we.textContent = '';
+    const wc = document.getElementById('wFaceCanvas'), wctx = wc.getContext('2d');
+    wctx.clearRect(0, 0, 170, 170);
+    const img = new Image();
+    img.onload = () => {
+      wctx.save(); wctx.beginPath(); wctx.arc(85,85,85,0,Math.PI*2); wctx.clip();
+      wctx.drawImage(img, 0, 0, 170, 170); wctx.restore();
+      wctx.beginPath(); wctx.arc(85,85,84,0,Math.PI*2);
+      wctx.strokeStyle = data.winnerColor; wctx.lineWidth = 5; wctx.stroke();
+    };
+    img.src = data.winnerFace;
+  } else {
+    fw.style.display = 'none';
+    we.textContent = data.winnerEmoji || '🤝';
+  }
+}
+
+function goHome() {
+  gameRunning = false;
+  cancelAnimationFrame(rafId);
+  PM.clear(); guards.length = 0; particles.length = 0;
+  roomCode = null; isHost = false;
+  show('s-welcome');
+}
+
+// ── KEYBOARD (desktop fallback) ───────────
+document.addEventListener('keydown', e => {
+  KB[e.key] = true;
+  sendKB();
+});
+document.addEventListener('keyup', e => {
+  delete KB[e.key]; sendKB();
+});
+function sendKB() {
+  const dirs = { w:[0,-1], s:[0,1], a:[-1,0], d:[1,0],
+    ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0] };
+  let ix = 0, iy = 0;
+  Object.entries(dirs).forEach(([k, [x, y]]) => { if (KB[k]) { ix+=x; iy+=y; } });
+  const len = Math.hypot(ix, iy);
+  if (len) { ix/=len; iy/=len; }
+  socket.emit('input', { code: roomCode, x: ix, y: iy });
+}
+
+genStars();
+</script>
+</body>
+</html>
